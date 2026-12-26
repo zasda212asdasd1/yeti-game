@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>风铃坡的夜蹄 · 第一章</title>
+<style>
+  :root{--bg:#0e1116;--panel:#171c24;--panel2:#1f2631;--text:#e8edf7;--muted:#93a0b4;
+    --accent:#6bd6a4;--accent2:#7cc4ff;--danger:#ff6b6b;--warn:#ffd166;--border:#2b3442;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1160px;margin:0 auto;padding:14px}
+  header,.panel{background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:14px;margin-bottom:12px}
+  h1{font-size:18px;margin:0 0 10px}
+  h2{font-size:13px;margin:0 0 8px;color:var(--accent)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .stat{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:6px 9px}
+  .stat .label{font-size:10px;color:var(--muted)}
+  .stat .value{font-size:15px;font-weight:700;margin-top:2px}
+  .bar{height:8px;background:#0a0d12;border:1px solid var(--border);
+    border-radius:999px;overflow:hidden;margin:4px 0}
+  .bar>div{height:100%;width:0;background:var(--accent);transition:width .1s linear}
+  .bar.hp>div{background:#ff6b6b}
+  .bar.small{height:6px;margin:3px 0 6px}
+  main{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+  @media(max-width:880px){main{grid-template-columns:1fr}}
+  .action,.queue-item,.item-chip{background:var(--panel2);border:1px solid var(--border);
+    border-radius:8px;padding:8px 10px;margin-bottom:6px}
+  .action{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .action.locked{opacity:.5}
+  .action .name{font-weight:700;font-size:13px}
+  .desc,.muted{color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.4}
+  .queue-item.current{border-color:var(--accent)}
+  .now-panel{padding:10px 14px}
+  .now-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+  .now-tag{background:#1f5c47;border:1px solid #2c7d61;color:var(--accent);
+    padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+  .now-action{font-weight:800;font-size:14px}
+  .now-bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:8px}
+  .now-bar-row{display:flex;align-items:center;gap:8px}
+  .now-bar-label{font-size:11px;color:var(--muted);white-space:nowrap}
+  .now-grow{flex:1;margin:0}
+  #nowInstBar{background:var(--accent2)}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:6px 11px;cursor:pointer;font-size:12.5px}
+  button:hover:not(:disabled){border-color:var(--accent)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.primary{background:#1f5c47;border-color:#2c7d61}
+  button.danger{border-color:#6b3030}
+  button.warn{border-color:#8a6d1f;background:#3a2f10;color:#ffd166}
+  .inv{display:flex;flex-wrap:wrap;gap:6px}
+  .item-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;font-size:12px}
+  .item-chip b{font-size:13px}
+  #log{max-height:170px;overflow:auto;font-size:11.5px;color:var(--muted);line-height:1.65}
+   .log-diff{display:inline-block;font-weight:800;font-size:12.5px;padding:0 7px;border-radius:999px;margin-left:4px}
+  .log-diff.good{color:#0f1216;background:var(--accent);box-shadow:0 0 9px rgba(107,214,164,.85)}
+  .log-diff.bad{color:#0f1216;background:var(--warn);box-shadow:0 0 9px rgba(255,209,102,.85)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;
+    align-items:center;justify-content:center;padding:20px;z-index:10}
+  .overlay.hidden{display:none}
+  .modal{max-width:440px;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;padding:20px;text-align:center}
+  .modal h2{color:var(--danger);font-size:20px}
+  .skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+  .skill-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+  .skill-card.active{border-color:var(--accent);box-shadow:0 0 0 1px rgba(107,214,164,.35) inset}
+  .skill-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:4px}
+  .skill-mul{font-size:10.5px;color:var(--accent)}
+  .skill-row{display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px}
+  .skill-row.inst span:first-child{color:var(--accent2)}
+  .skill-note{font-size:10.5px;color:var(--muted);margin-top:6px}
+  .state-pill{font-size:10.5px;padding:1px 6px;border-radius:999px;border:1px solid var(--border);margin-left:6px}
+  .state-pill.run{color:#0f1216;background:var(--accent);border-color:var(--accent);font-weight:700}
+  .state-pill.debuff{color:#0f1216;background:var(--danger);border-color:var(--danger);font-weight:700}
+  .mini-bar{height:4px;background:#0a0d12;border-radius:999px;overflow:hidden;margin-top:3px}
+  .mini-bar>div{height:100%;background:var(--accent2);width:0;transition:width .1s linear}
+  /* 负 BUFF 卡（夜寒）：红框红字、不可点击 */
+  .action.debuff{border-color:#6b3030;background:#241a1a}
+  .action.debuff .name{color:var(--danger)}
+  /* 食补完成小特效：血条闪光 + 飘字（CFG.nourishFx = false 可整体关闭） */
+  @keyframes fxFlash{0%{filter:brightness(1)}30%{filter:brightness(2.4)}100%{filter:brightness(1)}}
+  .bar.hp.flash{animation:fxFlash .7s ease-out}
+  @keyframes fxFloat{0%{opacity:0;transform:translate(-50%,4px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+  .fx-float{position:fixed;left:50%;top:74px;transform:translate(-50%,0);pointer-events:none;
+    font-size:14px;font-weight:800;color:var(--accent);text-shadow:0 0 8px rgba(107,214,164,.75);
+    animation:fxFloat 1.1s ease-out forwards;z-index:50}
+      #settingsAuto{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px}
+  .setting-row{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px}
+  .setting-row .setting-name{font-weight:700}
+  .setting-row .setting-state{flex:1;font-size:11px}
+  .setting-row button{min-width:92px}
+    /* 主设置对话框 */
+  .settings-modal{max-width:760px;max-height:82vh;overflow:auto;text-align:left}
+  .settings-modal h2{color:var(--text);font-size:18px;margin:0}
+  .settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .settings-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px}
+  .settings-tabs .tab{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12.5px;color:var(--text)}
+  .settings-tabs .tab.active{background:#1f5c47;border-color:#2c7d61;color:var(--accent);font-weight:700}
+  .settings-pane h3{font-size:13px;margin:8px 0 6px;color:var(--accent)}
+  .settings-pane.hidden{display:none}
+  .settings-pane .muted{margin-bottom:8px}
+    /* 「吸取经验」随机加的技能等级：显示在技能名后面 */
+  .exp-bonus{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:800;
+    color:var(--accent);background:rgba(107,214,164,.14);border:1px solid rgba(107,214,164,.45)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <h1 style="margin:0">风铃坡的夜蹄 · 第一章</h1>
+      <button id="btnSettings" title="打开主设置">⚙ 设置</button>
+      <button id="btnTestDie" title="测试后门：直接死亡">☠ 直接死亡</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div style="margin-top:8px" class="bar hp"><div id="hpBar"></div></div>
+  </header>
+  <section class="panel">
+    <h2>技能 · 双轨成长（世代重置 / 本能永久）</h2>
+    <div class="skill-grid" id="skills"></div>
+       <div class="skill-note">经验每秒实时增长：速率 = (1 + 世代Lv×0.05) × (1 + 本能Lv×0.01)（「吸取经验」会随机给某技能额外 +0.01 经验增长，只加经验、不加速耗时）。耗时 = 基础 ÷ 同一速率。</div>
+  </section>
+
+  <div class="panel">
+    <h2>物品与材料 <span class="muted" style="font-weight:400">· 上限 10 · 进食瞬发</span></h2>
+    <div class="inv" id="inv"></div>
+  </div>
+
+  <div class="panel now-panel">
+    <div class="now-line">
+      <span class="now-tag">当前执行</span>
+      <span class="now-action" id="nowAction">无</span>
+    </div>
+    <div class="now-bars">
+      <div class="now-bar-row">
+        <span class="now-bar-label">世代 Lv.<span id="nowGenLv">0</span></span>
+        <div class="bar small now-grow"><div id="nowGenBar"></div></div>
+      </div>
+      <div class="now-bar-row">
+        <span class="now-bar-label">本能 Lv.<span id="nowInstLv">0</span></span>
+        <div class="bar small now-grow"><div id="nowInstBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="panel">
+      <h2>行动队列 <span class="state-pill" id="statePill">空闲</span></h2>
+      <div id="queue"></div>
+      <div class="bar"><div id="progressBar"></div></div>
+      <div class="muted" id="currentText">当前：无</div>
+    </section>
+
+    <section class="panel">
+      <h2>行动</h2>
+      <div id="actions"></div>
+    </section>
+  </main>
+
+
+  <section class="panel">
+    <h2>日志</h2>
+    <div id="log"></div>
+  </section>
+
+
+
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <h2 id="overlayTitle">你倒下了</h2>
+    <p id="overlayText" class="muted"></p>
+    <button id="btnNext" class="primary">进入下一代</button>
+  </div>
+</div>
+
+
+<div class="overlay hidden" id="settingsOverlay">
+  <div class="modal settings-modal">
+    <div class="settings-head">
+      <h2>主设置</h2>
+      <button id="btnSettingsClose">关闭 ✕</button>
+    </div>
+    <div class="settings-tabs" id="settingsTabs">
+      <button class="tab active" data-tab="auto">自动</button>
+      <button class="tab" data-tab="save">存档</button>
+      <!-- 以后加新分类：<button class="tab" data-tab="xxx">名字</button> -->
+    </div>
+    <div class="settings-pane" data-pane="auto">
+      <h3>第一章</h3>
+      <div class="muted">自动优先度：左键 0→1→2→3→4→5→0，右键 5→4→3→2→1→0→5；未解锁的行动显示「未解锁」。</div>
+      <div id="settingsAuto"></div>
+    </div>
+        <div class="settings-pane hidden" data-pane="save">
+      <h3>存档</h3>
+      <div class="muted">进度存在本机浏览器（localStorage）：每 5 秒自动保存、关页面也会保存；清浏览器数据/换浏览器就没了。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnSave">💾 立即保存</button>
+        <button id="btnLoad">📂 读取存档</button>
+        <button id="btnClearSave">🗑 删除存档</button>
+      </div>
+      <div class="muted" id="saveInfo" style="margin-top:8px"></div>
+    </div>
+    <!-- 以后新分类的内容块：<div class="settings-pane hidden" data-pane="xxx">…</div> -->
+  </div>
+</div>
+
+
+<script>
+const $ = id => document.getElementById(id);
+
+const SKILL_NAMES = {
+  foraging: "觅食",
+  exploring: "探索",
+  woodcutting: "伐木",
+  building: "建设",
+  fishing: "捕鱼",
+  mining: "挖掘",
+  combat: "战斗",
+  rest: "休息",
+  experience: "经验",
+  wellness: "养身",
+  craft: "制造",
+  hunting: "狩猎",
+  tailor: "裁缝"
+  /* 后期加回其它技能时在这里补中文名 */
+};
+
+const CFG = {                                      /* 全局数值配置表：游戏里所有可调常量都在这里改 */
+  maxHp: 100,                                      /* 初始生命上限（每代开局 S.maxHealth = 它；「食补」可永久 +1 累加） */
+  itemMax: 10,                                     /* 普通物品叠加上限：风铃果/溪虾/兔肉/木头/石头/兔皮都不超过 10 */
+
+  stressInitial: 1,                                /* 每代开始时「压力」的初始值（压力会乘进每秒扣血） */
+  stressCompoundPerMin: 1.25,                      /* 压力每分钟 ×1.25 复利增长（拖得越久扣得越狠 = 难度来源） */
+
+  hpDrainPerSec: 0.5,                              /* 每秒基础扣血；实际扣血 = 0.5 × 压力 × 栅栏系数 */
+  fenceDrainMul: 0.5,                              /* 栅栏减伤系数：有修复栅栏 → 扣血 ×0.5；再有强化栅栏 → 再 ×0.5（合计 ÷4） */
+
+  fruitHeal: 5,                                    /* 风铃果瞬发自动吃：回血 +5（血量缺口 ≥5 才吃） */
+  fruitCooldown: 5,                                /* 吃完风铃果后的冷却秒数 */
+  shrimpHeal: 10,                                  /* 溪虾瞬发自动吃：回血 +10（缺口 ≥10 才吃） */
+  shrimpCooldown: 5,                               /* 吃完溪虾后的冷却秒数 */
+  meatHeal: 15,                                    /* 兔肉瞬发自动吃：回血 +15（缺口 ≥15 才吃） */
+  meatCooldown: 5,                                 /* 吃完兔肉的冷却秒数 */
+
+  spearWoodCost: 50,                               /* 「制造木矛」总共要投的木头数（可分批投，凑满才算做好） */
+  spearDuration: 100,                              /* 「制造木矛」整件总耗时（秒）；分批时按本批木头占比分摊 */
+  rabbitDuration: 30,                              /* 「猎野兔」每次耗时（秒），每次出 1 兔肉 + 1 兔皮 */
+  coatHideCost: 20,                                /* 「制造兔皮短褂」总共要投的兔皮数（可分批投） */
+  coatDuration: 150,                               /* 「制造兔皮短褂」整件总耗时（秒）；分批时按兔皮占比分摊 */
+  fenceWoodCost: 10,                               /* 「修复栅栏」消耗的木头（一次交齐，不可分批） */
+  fenceDuration: 20,                               /* 「修复栅栏」耗时（秒），做完当前扣血 ÷2 */
+
+  strongFenceWoodCost: 20,                         /* 「强化栅栏」总共要投的木头数（可分批投） */
+  strongFenceDuration: 100,                        /* 「强化栅栏」整件总耗时（秒）；分批时按木头占比分摊 */
+  traceDuration: 150,                              /* 「寻找足迹」耗时（秒），探索森林完成后出现 */
+  chaseDuration: 200,                              /* 「决定追击」耗时（秒），完成 → 探索经验增长 +1 级（永久） */
+  chaseDrainPerSec: 1,                             /* 「决定追击」执行期间每秒额外扣 1 血 */
+  giveUpDuration: 50,                              /* 「放弃追击」耗时（秒），完成 → 本代剩余时间掉血 ×2 */
+  pickBerryDuration: 100,                          /* 「采山莓」耗时（秒），每次 +1 山莓 */
+  berryHeal: 30,                                   /* 山莓瞬发自动吃：回血 +30（缺口 ≥30 才吃） */
+  berryCooldown: 5,                                /* 吃完山莓后的冷却秒数 */
+
+
+  trapWoodCost: 10,                                /* 「制造简易陷阱」消耗的木头（一次交齐） */
+  trapStoneCost: 10,                               /* 「制造简易陷阱」消耗的石头（一次交齐） */
+  trapDuration: 10,                                /* 「制造简易陷阱」耗时（秒） */
+  returnStoneNeed: 10,                             /* 「返回驻地」的门槛：身上石头 ≥ 10 才可点（只判断，不扣除） */
+
+  nourishDuration: 200,                            /* 「食补」耗时（秒），每代一次 */
+  nourishMaxHpGain: 1,                             /* 「食补」完成后永久 +1 生命上限（跨世代保留） */
+  nourishFx: true,                                 /* 食补完成小特效开关（血条闪一下 + 飘字）；false 关闭 */
+
+  nightDmgEvery: 5,                                /* 夜寒（负BUFF）每隔几秒扣一次血 */
+  nightDmgAmount: 5,                               /* 夜寒每次扣多少血（从入夜起、到「驱赶野兽」完成前生效） */
+  driveBeastDrain: 1,                              /* 「驱赶野兽」执行期间每秒额外 -1 生命 */
+
+  restDuration: 60,                                /* 「修整」耗时（秒），每代一次 */
+  restHealPerSec: 1,                               /* 【旧参数·现在没用到】修整回复已改成 1 + 世代Lv×0.05 + 本能Lv×0.01/秒；这行可删 */
+  absorbDuration: 100,                             /* 「吸取经验」耗时（秒），每代一次 */
+  expGainBonus: 0.01,                              /* 1 级「经验增长」的数值：吸取经验随机给某技能 +0.01/秒；木矛做好→制造+0.01、兔皮短褂做好→裁缝+0.01 也是它 */
+
+  genGrowth: 1.1,                                  /* 「世代 Lv」升级经验倍率：升到下一级需要 10 × 1.1^当前Lv */
+  instGrowth: 1.02,                                /* 「本能 Lv」升级经验倍率：需要 10 × 1.02^当前Lv */
+
+  genEff: 0.05,                                    /* 每 1 级「世代 Lv」的速度加成：速率 =(1 + 0.05×世代Lv)×(1 + 0.01×本能Lv) */
+  instEff: 0.01                                    /* 每 1 级「本能 Lv」的速度加成（也用于修整的每秒回血公式） */
+};
+const S = {
+  gen: 1,
+  time: 0,
+  health: CFG.maxHp, maxHealth: CFG.maxHp,
+  stress: CFG.stressInitial,
+
+  fruitCooldownTimer: 0,
+  shrimpCooldownTimer: 0,
+  meatCooldownTimer: 0,
+  berryCooldownTimer: 0,
+  fruits: 0,
+  shrimp: 0,
+  meat: 0,
+  hide: 0,
+  berry: 0,
+  wood: 0,
+  stone: 0,
+  fence: 0,          /* 底层字段：>0 时当前扣血 ÷2；每代最多修 1 次，换代减半（1→0）；不显示 */
+  strongFenceWood: 0, strongFence: false,   /* 强化栅栏进度（0..50）/ 本代已强化；做好后扣血再 ÷2 */
+    expBonus: {},      /* 后台叠加：技能 -> 额外经验增长（吸取经验随机给某技能 +0.01；不设上限、跨世代保留；不显示为物品） */
+
+  canFindAxe: false, haveAxe: false,     /* 探索链：四处转转 → 找到斧头 → 采集风铃木（每代重置） */
+  woodTaken: false, fenceBuilt: false,   /* 采到木头后出现「修复栅栏」；修好后本代消失（每代重置） */
+
+  /* 溪边链（每代重置）：修好栅栏 → 来到溪边(一次) → 在溪边 → 返回驻地 → 制造简易陷阱(一次) */
+  riverArrived: false, atRiver: false,
+  returnedCamp: false, trapBuilt: false,
+
+  /* 陷阱之后（每代重置）：食补(一次，生命上限永久 +1) / 等待入夜(一次) */
+  nourished: false, nightFallen: false,
+
+  /* 夜间链（每代重置）：入夜 → 巡视四周 → 驱赶野兽（夜寒停止）→ 修整 / 吸取经验 / 返回营地（天亮） */
+  patrolled: false, beastDriven: false, nightEnded: false,
+  rested: false, expAbsorbed: false,
+    nightTickTimer: 0, nightHurtTotal: 0,   /* 夜寒倒计时 / 本夜累计损失（仅展示用） */
+    genStartTime: 0, fenceTime: null, prevFenceTime: null,   /* 本代醒来时刻 / 本代醒来→修好栅栏用时 / 上一代同一用时（跨世代对比） */
+  /* 吸取经验之后（每代重置）：制造木矛(分批投木30) → 猎野兔 → 制造兔皮短褂(分批投兔皮20) */
+  spearWood: 0, spearMade: false, hideTaken: false, coatHide: 0, coatMade: false,
+   /* 探索森林之后（每代重置）：寻找足迹 → 决定追击/放弃追击（二选一）→ 采山莓（可重复） */
+  footprintDone: false, decision: "",
+  skills: {
+    foraging:   { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    exploring:  { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    woodcutting:{ genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    building:   { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    fishing:    { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    mining:     { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    combat:     { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    rest:       { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    experience: { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+       wellness:   { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    craft:      { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    hunting:    { genLv: 0, genXp: 0, instLv: 0, instXp: 0 },
+    tailor:     { genLv: 0, genXp: 0, instLv: 0, instXp: 0 }
+    /* 后期在这里加回其它技能的初始化 */
+  },
+  /* queue 每项：{ id, ratio, paused, loop, stamp, bg? }，每个动作唯一，只可暂停不可取消；
+     bg: true = 自动(0-5)/强制 在后台排队的项，不显示在「行动队列」列表里 */
+  queue: [], running: false, dead: false, overlay: false, logs: [],
+  auto: {},        /* id -> 优先级 0(关) 1 2 3 4 5（需累计 100 次解锁） */
+  doneCounts: {},  /* id -> 累计完成次数（跨世代保留） */
+  instStart: {},   /* 每世代开始时各技能本能等级快照（用于死亡对比） */
+  seen: {},        /* 见过的行动 id（用于完成度统计，看见了就增加） */
+  skillUnlocked: {}/* 技能 key -> true：首次点击对应行动后永久解锁该技能卡的显示（跨世代保留） */
+};
+
+function log(msg) {
+  S.logs.unshift(`· ${msg}`);
+  if (S.logs.length > 80) S.logs.pop();
+}
+function clamp() {
+  S.health = Math.max(0, Math.min(S.maxHealth, S.health));
+}
+function canAdd(key) { return S[key] < CFG.itemMax; }
+function addOne(key) {
+  if (!canAdd(key)) {
+    log(`已达上限 ${CFG.itemMax}，无法继续获得`);
+    return false;
+  }
+  S[key]++;
+  return true;
+}
+
+function genNeed(lv) { return 10 * Math.pow(CFG.genGrowth, lv); }
+function instNeed(lv) { return 10 * Math.pow(CFG.instGrowth, lv); }
+
+function skillRate(skill) {
+  const s = S.skills[skill];
+  return (1 + s.genLv * CFG.genEff) * (1 + s.instLv * CFG.instEff);   /* 只决定耗时（速度） */
+}
+/* 每秒经验获取 = 速率 + 该技能的经验增长加成（随机 +0.01，只加经验、不加速耗时） */
+function skillXpGain(skill) {
+  return skillRate(skill) + (S.expBonus[skill] || 0);
+}
+function skillTotalLv(skill) {
+  const s = S.skills[skill];
+  return s.genLv + s.instLv;
+}
+function addXp(skill, genXp, instXp) {
+  const s = S.skills[skill];
+  s.genXp += genXp;
+  while (s.genXp >= genNeed(s.genLv)) {
+    s.genXp -= genNeed(s.genLv);
+    s.genLv++;
+
+  }
+  s.instXp += instXp;
+  while (s.instXp >= instNeed(s.instLv)) {
+    s.instXp -= instNeed(s.instLv);
+    s.instLv++;
+    
+  }
+}
+
+const ACTIONS = {
+  pickFruit: { name: "采风铃果", duration: 5, skill: "foraging", out: "fruits",
+    desc: "觅食。风铃果 +1（吃 +5 生命，自动瞬发）", req: () => canAdd("fruits"),
+    apply: () => { addOne("fruits"); } },
+
+  /* 四处转转每代只能执行一次：转完 canFindAxe=true，卡片消失且该行动不可运行 */
+  wander: { name: "四处转转", duration: 8, skill: "exploring",
+    desc: "探索。在营地周围四处看看（每代一次）。", req: () => !S.canFindAxe,
+    apply: () => { S.canFindAxe = true; } },
+
+  findAxe: { name: "找到斧头", duration: 8, skill: "exploring",
+    desc: "探索。树根边那截木柄，像是一把斧头（每代一次）。", req: () => S.canFindAxe && !S.haveAxe,
+    	apply: () => { S.haveAxe = true; } },
+
+  cutWood: { name: "采集风铃木", duration: 5, skill: "woodcutting", out: "wood",
+    desc: "伐木。木头 +1（上限 10，满了无法继续采集；在溪边时暂时消失）。", req: () => S.haveAxe && canAdd("wood"),
+    apply: () => {
+      if (!addOne("wood")) return;
+      S.woodTaken = true;
+
+    } },
+
+  makeFence: { name: "修复栅栏", duration: CFG.fenceDuration, skill: "building", out: "fence", cost: { wood: CFG.fenceWoodCost },
+    desc: `建设。${CFG.fenceWoodCost} 木头 → 栅栏 1。效果：当前扣血 ÷2（每代一次）。`,
+    req: () => S.woodTaken && !S.fenceBuilt && S.wood >= CFG.fenceWoodCost,
+    apply: () => {
+      if (S.fenceBuilt) { log("本代已修好栅栏"); return; }
+      if (S.wood < CFG.fenceWoodCost) { log("木头不足，无法修复栅栏"); return; }
+      S.wood -= CFG.fenceWoodCost;
+      S.fence++;
+      S.fenceBuilt = true;
+      S.fenceTime = S.time - S.genStartTime;
+      const t = S.fenceTime, p = S.prevFenceTime;
+      let msg = `修好栅栏：本代用时 ${t.toFixed(1)} 秒`;
+      if (p != null) {
+        const d = t - p;   /* 负数 = 比上一代快 */
+        msg += `<span class="log-diff ${d <= 0 ? "good" : "bad"}">（${d <= 0 ? "-" : "+"}${Math.abs(d).toFixed(1)} 秒）</span>`;
+      }
+      log(msg);
+    } },
+
+  /* 修好栅栏后出现：来到溪边（每代一次） */
+  goRiver: { name: "来到溪边", duration: 10, skill: "exploring",
+    desc: "探索。顺着营地外的溪水走一走（每代一次）。", req: () => !S.riverArrived,
+    apply: () => {
+      S.riverArrived = true; S.atRiver = true;
+      purgeInvisibleQueue("goRiver");
+
+    } },
+
+  /* 在溪边时出现：捕溪虾 / 采集石头 / 返回驻地；返回驻地后这三张卡消失 */
+  catchShrimp: { name: "捕溪虾", duration: 20, skill: "fishing", out: "shrimp",
+    desc: "捕鱼。溪虾 +1（吃 +10 生命，自动瞬发，上限 10）。", req: () => canAdd("shrimp"),
+    apply: () => { addOne("shrimp"); } },
+
+  mineStone: { name: "采集石头", duration: 10, skill: "mining", out: "stone",
+    desc: "挖掘。石头 +1（上限 10，满了无法继续采集）。", req: () => canAdd("stone"),
+   apply: () => { addOne("stone"); } },
+
+  returnCamp: { name: "返回驻地", duration: 10, skill: "exploring",
+    desc: `探索。带着 ${CFG.returnStoneNeed} 石头回到营地（每代一次）。`, req: () => S.atRiver && S.stone >= CFG.returnStoneNeed,
+    apply: () => {
+      S.atRiver = false;
+      S.returnedCamp = true;
+      purgeInvisibleQueue("returnCamp");
+
+    } },
+
+  /* 返回驻地后出现：制造简易陷阱（每代一次） */
+  makeTrap: { name: "制造简易陷阱", duration: CFG.trapDuration, skill: "building",
+    cost: { wood: CFG.trapWoodCost, stone: CFG.trapStoneCost },
+    desc: `建设。${CFG.trapWoodCost} 木头 + ${CFG.trapStoneCost} 石头 → 简易陷阱（每代一次）。`,
+    req: () => S.returnedCamp && !S.trapBuilt && S.wood >= CFG.trapWoodCost && S.stone >= CFG.trapStoneCost,
+    apply: () => {
+      if (S.trapBuilt) { log("本代已做好简易陷阱"); return; }
+      if (S.wood < CFG.trapWoodCost || S.stone < CFG.trapStoneCost) { log("材料不足，无法制造简易陷阱"); return; }
+      S.wood -= CFG.trapWoodCost;
+      S.stone -= CFG.trapStoneCost;
+      S.trapBuilt = true;
+   
+    } },
+
+  /* 做好简易陷阱后出现：食补（每代一次；完成后生命上限永久 +1） */
+  nourish: { name: "食补", duration: CFG.nourishDuration, skill: "wellness",
+    desc: `养身。${CFG.nourishDuration}s，完成一次生命上限永久 +${CFG.nourishMaxHpGain}（每代一次）。`,
+    req: () => S.trapBuilt && !S.nourished,
+    apply: () => {
+      if (S.nourished) return;
+      S.nourished = true;
+      S.maxHealth += CFG.nourishMaxHpGain;     /* 永久 +1：nextGen 不重置 maxHealth */
+      playNourishFx();
+     
+    } },
+
+  /* 做好简易陷阱后出现：等待入夜（每代一次） */
+  waitNight: { name: "等待入夜", duration: 30, skill: "exploring",
+    desc: "探索。天色慢慢暗下来（每代一次）。", req: () => S.trapBuilt && !S.nightFallen,
+        apply: () => { S.nightFallen = true; S.nightTickTimer = 0; S.nightHurtTotal = 0; } },
+
+  /* 入夜后出现：巡视四周（每代一次） */
+  patrol: { name: "巡视四周", duration: 60, skill: "exploring",
+    desc: "探索。入夜后在营地四周走一圈，看看有什么动静（每代一次）。",
+    req: () => S.nightFallen && !S.patrolled,
+    apply: () => { S.patrolled = true;  } },
+
+  /* 巡视四周后出现：驱赶野兽（每代一次；执行期间每秒额外扣血，完成后夜寒停止） */
+  driveBeast: { name: "驱赶野兽", duration: 60, skill: "combat", selfDrainPerSec: CFG.driveBeastDrain,
+    desc: `战斗。驱赶逼近营地的野兽（每代一次）。执行期间每秒额外 -${CFG.driveBeastDrain} 生命。`,
+    req: () => S.patrolled && !S.beastDriven,
+    apply: () => { S.beastDriven = true; } },
+
+  /* 驱赶野兽后出现：修整（每代一次；期间每秒回复 1 生命） */
+   rest: { name: "修整", duration: CFG.restDuration, skill: "rest",
+    selfHealPerSec: () => 1 + S.skills.rest.genLv * CFG.genEff + S.skills.rest.instLv * CFG.instEff,   /* 每秒回复 = 1 + 世代Lv×0.05 + 本能Lv×0.01 */
+    extra: () => `每秒回复 ${(1 + S.skills.rest.genLv * CFG.genEff + S.skills.rest.instLv * CFG.instEff).toFixed(2)}`,
+    desc: `休息。修整 ${CFG.restDuration}s，期间每秒回复 1 + 世代Lv×0.05 + 本能Lv×0.01 生命（每代一次）。`,
+    req: () => S.beastDriven && !S.rested,
+    apply: () => { S.rested = true; } },
+
+  /* 驱赶野兽后出现：强化栅栏（可分批投入：每完成一次把身上木头全投入，凑满 50 做好；效果扣血再÷2；每代一次） */
+  strongFence: { name: "强化栅栏", duration: CFG.strongFenceDuration, skill: "building",
+    durationFn: () => CFG.strongFenceDuration * Math.min(S.wood, CFG.strongFenceWoodCost - S.strongFenceWood) / CFG.strongFenceWoodCost,   /* 按本批投入的木头占比分摊 100 秒 */
+    desc: `建设。需要 ${CFG.strongFenceWoodCost} 木头，可分批投入：每完成一次把身上的木头全部投入，凑满即做好。效果：当前扣血再 ÷2（每代一次）。`,
+    extra: () => `木头已投入 ${S.strongFenceWood}/${CFG.strongFenceWoodCost}`,
+        req: () => S.beastDriven && S.fence > 0 && !S.strongFence && S.wood > 0,
+    countDone: () => S.strongFence,   /* 凑满做好才计 1 次 */
+    apply: () => {
+      if (S.strongFence) return;
+      const put = Math.min(S.wood, CFG.strongFenceWoodCost - S.strongFenceWood);
+      S.wood -= put; S.strongFenceWood += put;
+      if (S.strongFenceWood >= CFG.strongFenceWoodCost) S.strongFence = true;
+    } },
+
+  /* 驱赶野兽后出现：吸取经验（每代一次；完成后随机一个技能经验增长永久 +0.01，后台叠加不显示） */
+  absorbExp: { name: "吸取经验", duration: CFG.absorbDuration, skill: "experience",
+    desc: `经验。${CFG.absorbDuration}s，完成一次随机让一个技能的经验增长 +${CFG.expGainBonus}（每代一次；只加经验，不影响耗时，可无限叠加）。`,
+    req: () => S.beastDriven && !S.expAbsorbed,
+    apply: () => {
+      if (S.expAbsorbed) return;
+      S.expAbsorbed = true;
+      const keys = Object.keys(S.skills), k = keys[Math.floor(Math.random() * keys.length)];
+      S.expBonus[k] = (S.expBonus[k] || 0) + CFG.expGainBonus;
+ 
+    } },
+  /* 吸取经验后出现：制造木矛（可分批投入：每完成一次把身上木头全投入，凑满 30 做好；每代一次） */
+  makeSpear: { name: "制造木矛", duration: CFG.spearDuration, skill: "craft",
+   desc: `制造。需要 ${CFG.spearWoodCost} 木头，可分批投入：每完成一次把身上的木头全部投入，凑满即做好（每代一次）。`,
+       durationFn: () => CFG.spearDuration * Math.min(S.wood, CFG.spearWoodCost - S.spearWood) / CFG.spearWoodCost,   /* 按本批投入的木头占比分摊 100 秒 */ 
+   extra: () => `木头已投入 ${S.spearWood}/${CFG.spearWoodCost}`,
+       req: () => S.expAbsorbed && !S.spearMade && S.wood > 0,
+    countDone: () => S.spearMade,   /* 凑满做好才计 1 次 */
+    apply: () => {
+      if (S.spearMade) return;
+      const put = Math.min(S.wood, CFG.spearWoodCost - S.spearWood);
+      S.wood -= put; S.spearWood += put;
+       if (S.spearWood >= CFG.spearWoodCost) {
+        S.spearMade = true;
+        S.expBonus.craft = (S.expBonus.craft || 0) + CFG.expGainBonus;   /* 永久：制造 经验增长 +0.01/秒（+1 徽章） */
+      }
+    } },
+
+  /* 木矛做好后出现：猎野兔（狩猎技能，可重复；出 1 兔肉 + 1 兔皮） */
+  huntRabbit: { name: "猎野兔", duration: CFG.rabbitDuration, skill: "hunting", out: "meat",
+    desc: `狩猎。${CFG.rabbitDuration}s，猎到 1 只野兔 → 兔肉 +1（吃 +15 生命，自动瞬发）、兔皮 +1。`,
+    req: () => canAdd("meat") || canAdd("hide"),
+    apply: () => {
+      if (canAdd("meat")) S.meat++;                        /* 兔肉没满 → +1；满了保持 10 */
+      if (canAdd("hide")) { S.hide++; S.hideTaken = true; }  /* 兔皮没满 → +1；满了保持 10 */
+    } },
+
+  /* 拿到兔皮后出现：制造兔皮短褂（可分批投入：每完成一次把身上兔皮全投入，凑满 20 做好；每代一次） */
+  makeCoat: { name: "制造兔皮短褂", duration: CFG.coatDuration, skill: "tailor",
+    desc: `制造。需要 ${CFG.coatHideCost} 兔皮，可分批投入：每完成一次把身上的兔皮全部投入，凑满即做好（每代一次）。`,
+        durationFn: () => CFG.coatDuration * Math.min(S.hide, CFG.coatHideCost - S.coatHide) / CFG.coatHideCost,   /* 按本批投入的兔皮占比分摊 150 秒 */
+    extra: () => `兔皮已投入 ${S.coatHide}/${CFG.coatHideCost}`,
+    req: () => S.hideTaken && !S.coatMade && S.hide > 0,
+    countDone: () => S.coatMade,   /* 凑满做好才计 1 次 */
+    apply: () => {
+      if (S.coatMade) return;
+      const put = Math.min(S.hide, CFG.coatHideCost - S.coatHide);
+      S.hide -= put; S.coatHide += put;
+      if (S.coatHide >= CFG.coatHideCost) {
+        S.coatMade = true;
+        S.expBonus.tailor = (S.expBonus.tailor || 0) + CFG.expGainBonus;   /* 永久：裁缝 经验增长 +0.01/秒（+1 徽章） */
+      }
+    } },
+  /* 驱赶野兽后出现：探索森林（需木矛与兔皮短褂都做好；每代一次；完成后天亮） */
+  backToCamp: { name: "探索森林", duration: 10, skill: "exploring",
+    desc: "探索。带上木矛、穿上兔皮短褂走进森林（需木矛 + 兔皮短褂都做好；每代一次）。",
+    req: () => S.beastDriven && !S.nightEnded && S.spearMade && S.coatMade,
+    apply: () => { S.nightEnded = true; } },
+  /* 后期追加新行动：{ name, duration, skill, out?, cost?, desc, req, apply, selfDrainPerSec?, selfHealPerSec? } */
+  /* 探索森林完成后出现：寻找足迹（每代一次） */
+  findTrace: { name: "寻找足迹", duration: CFG.traceDuration, skill: "exploring",
+    desc: `探索。在森林里寻找野兽的足迹（${CFG.traceDuration}s，每代一次）。`,
+    req: () => S.nightEnded && !S.footprintDone,
+    apply: () => { S.footprintDone = true; } },
+
+  /* 寻找足迹后出现（二选一）：决定追击（期间每秒 -1 血；完成 → 探索经验增长 +1 级永久） */
+  chaseBeast: { name: "决定追击", duration: CFG.chaseDuration, skill: "exploring", selfDrainPerSec: CFG.chaseDrainPerSec,
+    desc: `探索。顺着足迹追下去（${CFG.chaseDuration}s，期间每秒额外 -${CFG.chaseDrainPerSec} 生命）。完成：探索经验增长 +1 级（永久）。`,
+    req: () => S.footprintDone && !S.decision,
+    apply: () => {
+      if (S.decision) return;
+      S.decision = "chase";
+      S.expBonus.exploring = (S.expBonus.exploring || 0) + CFG.expGainBonus;   /* 永久：探索 经验增长 +0.01/秒（+1 徽章） */
+    } },
+
+  /* 寻找足迹后出现（二选一）：放弃追击（完成 → 本代剩余时间掉血 ×2） */
+  giveUpChase: { name: "放弃追击", duration: CFG.giveUpDuration, skill: "exploring",
+    desc: `探索。放弃追击（${CFG.giveUpDuration}s）。后果：本代剩余时间掉血 ×2。`,
+    req: () => S.footprintDone && !S.decision,
+    apply: () => { S.decision = "giveUp"; } },
+
+  /* 做出决定后出现（可重复）：采山莓（野果充饥；山莓吃 +30 生命，自动瞬发） */
+  pickBerry: { name: "采山莓", duration: CFG.pickBerryDuration, skill: "foraging", out: "berry",
+    desc: `觅食。${CFG.pickBerryDuration}s，采到山莓 +1（吃 +${CFG.berryHeal} 生命，自动瞬发，上限 10）。`,
+    req: () => !!S.decision && canAdd("berry"),
+    apply: () => { addOne("berry"); } },
+};
+
+function getDuration(id) {
+  const a = ACTIONS[id];
+  if (!a) return 0;
+  const div = a.skill ? skillRate(a.skill) : 1;
+  const base = a.durationFn ? a.durationFn() : a.duration;   /* 分批投入的行动：按本批投入量分摊时间 */
+  return Math.max(1e-9, base / div);
+}
+
+function isActionVisible(id) {
+    if (id === "pickFruit")  return !S.atRiver && !S.nightEnded;      // 在溪边时暂时消失；探索森林完成后本代不再出现                       // 在溪边时暂时消失，返回后恢复
+  if (id === "wander")     return !S.canFindAxe;                    // 每代一次：转完消失
+  if (id === "findAxe")    return S.canFindAxe && !S.haveAxe;       // 四处转转之后出现
+  if (id === "cutWood")    return S.haveAxe && !S.atRiver;          // 找到斧头后出现；在溪边时暂时消失
+  if (id === "makeFence")  return S.woodTaken && !S.fenceBuilt;     // 采到木头后出现；修完本代消失
+  if (id === "goRiver")    return S.fenceBuilt && !S.riverArrived;  // 修好栅栏后出现；每代一次
+  if (id === "catchShrimp")return S.atRiver;                        // 来到溪边后出现，返回后消失
+  if (id === "mineStone")  return S.atRiver;
+  if (id === "returnCamp") return S.atRiver;
+  if (id === "makeTrap")   return S.returnedCamp && !S.trapBuilt;   // 返回驻地后出现；每代一次
+  if (id === "nourish")    return S.trapBuilt && !S.nourished;      // 做好陷阱后出现；每代一次
+  if (id === "waitNight")  return S.trapBuilt && !S.nightFallen;    // 做好陷阱后出现；每代一次
+  if (id === "patrol")     return S.nightFallen && !S.patrolled;    // 入夜后出现；每代一次
+  if (id === "driveBeast") return S.patrolled && !S.beastDriven;    // 巡视四周后出现；每代一次
+  if (id === "rest")       return S.beastDriven && !S.rested;       // 驱赶野兽后出现；每代一次
+  if (id === "absorbExp")  return S.beastDriven && !S.expAbsorbed;  // 驱赶野兽后出现；每代一次
+  if (id === "backToCamp") return S.beastDriven && !S.nightEnded;   // 驱赶野兽后出现；每代一次
+    if (id === "makeSpear")  return S.expAbsorbed && !S.spearMade;     // 吸取经验完成后出现；木矛做好后消失
+  if (id === "huntRabbit") return S.beastDriven;                     // 驱赶野兽后出现（要有木矛才能执行）；可重复
+  if (id === "makeCoat")   return S.beastDriven && !S.coatMade;      // 驱赶野兽后出现（要有兔皮才能执行）；短褂做好后消失
+  if (id === "strongFence") return S.beastDriven && !S.strongFence;  // 驱赶野兽后出现；强化好本代消失
+  if (id === "findTrace")   return S.nightEnded && !S.footprintDone;   // 探索森林完成后出现；每代一次
+  if (id === "chaseBeast")  return S.footprintDone && !S.decision;     // 寻找足迹后出现（二选一）
+  if (id === "giveUpChase") return S.footprintDone && !S.decision;     // 寻找足迹后出现（二选一）
+  if (id === "pickBerry")   return !!S.decision;                       // 做出决定后出现；可重复
+}
+
+/* 切换地点后：把已经消失（不可见）的行动从队列里一并清掉；exceptId = 正在收尾、由 finishCurrent 自己移出的那一张 */
+function purgeInvisibleQueue(exceptId) {
+  const gone = S.queue.filter(q => q.id !== exceptId && !isActionVisible(q.id));
+  if (!gone.length) return;
+  S.queue = S.queue.filter(q => q.id === exceptId || isActionVisible(q.id));
+}
+
+/* ---------- 夜寒（负 BUFF） ---------- */
+/* 入夜后、驱赶野兽完成前生效：后台计时每满 nightDmgEvery 秒扣 nightDmgAmount 生命；
+   不占队列、不打断当前行动，只在行动列表里显示一张不可点的红框卡 */
+function isNightHurting() {
+  return S.nightFallen && !S.beastDriven;
+}
+
+/* ---------- 饥饿保护 ---------- */
+/* 当前地点的食物卡：营地 = 采风铃果，溪边 = 捕溪虾 */
+function foodActionId() {
+  if (S.nightEnded) return "pickBerry";   /* 探索森林后采风铃果消失，食物卡换成 采山莓 */
+  return S.atRiver ? "catchShrimp" : "pickFruit";
+}
+/* 风铃果与溪虾都为 0，且当前地点食物卡的「自动」已开启 → 强制最高优先级执行食物卡 */
+function isFoodForced() {
+  if (S.fruits > 0 || S.shrimp > 0 || S.berry > 0) return false;
+  const id = foodActionId();
+  return (S.auto[id] || 0) > 0 && ACTIONS[id].req() && isActionVisible(id);
+}
+
+function fenceDrainMul() {
+  let m = S.fence > 0 ? CFG.fenceDrainMul : 1;
+  if (S.strongFence) m *= CFG.fenceDrainMul;   /* 强化栅栏：再 ÷2（修复栅栏 ÷2 → 强化后 ÷4） */
+  return m;
+}
+function currentDrainPerSec() {
+  let d = CFG.hpDrainPerSec * S.stress * fenceDrainMul();
+  if (S.decision === "giveUp") d *= 2;   /* 放弃追击：本代剩余时间掉血 ×2（换代重置） */
+  return d;
+}
+
+function eatFood(kind) {
+  if (kind === "berry") {
+    if (S.berry <= 0 || S.berryCooldownTimer > 0) return false;
+    S.berry--;
+    S.health = Math.min(S.maxHealth, S.health + CFG.berryHeal);
+    S.berryCooldownTimer = CFG.berryCooldown;
+    return true;
+  }
+  if (kind === "meat") {
+    if (S.meat <= 0 || S.meatCooldownTimer > 0) return false;
+    S.meat--;
+    S.health = Math.min(S.maxHealth, S.health + CFG.meatHeal);
+    S.meatCooldownTimer = CFG.meatCooldown;
+    return true;
+  }
+  if (kind === "shrimp") {
+    if (S.shrimp <= 0 || S.shrimpCooldownTimer > 0) return false;
+    S.shrimp--;
+    S.health = Math.min(S.maxHealth, S.health + CFG.shrimpHeal);
+    S.shrimpCooldownTimer = CFG.shrimpCooldown;
+    return true;
+  }
+  if (kind === "fruit") {
+    if (S.fruits <= 0 || S.fruitCooldownTimer > 0) return false;
+    S.fruits--;
+    S.health = Math.min(S.maxHealth, S.health + CFG.fruitHeal);
+    S.fruitCooldownTimer = CFG.fruitCooldown;
+    return true;
+  }
+  return false;
+}
+
+function autoEat() {
+  let guard = 0;
+  while (guard < 6) {
+    guard++;
+    const loss = S.maxHealth - S.health;
+    if (loss >= CFG.meatHeal && S.meat > 0 && S.meatCooldownTimer <= 0 && eatFood("meat")) continue;
+    if (loss >= CFG.shrimpHeal && S.shrimp > 0 && S.shrimpCooldownTimer <= 0 && eatFood("shrimp")) continue;
+     if (loss >= CFG.berryHeal && S.berry > 0 && S.berryCooldownTimer <= 0 && eatFood("berry")) continue;
+    if (loss >= CFG.fruitHeal && S.fruits > 0 && S.fruitCooldownTimer <= 0 && eatFood("fruit")) continue;
+    break;
+  }
+}
+
+/* ---------- 自动/优先级调度 ---------- */
+
+function producerOf(item) {
+  const map = {
+    fruits: "pickFruit", wood: "cutWood", fence: "makeFence",
+      shrimp: "catchShrimp", stone: "mineStone", berry: "pickBerry"
+    
+    /* 后期加回：vine: "gatherVine", ... */
+  };
+  return map[item];
+}
+
+/* 返回某行动当前缺的原料列表（用于优先级1按需启动） */
+function missingItems(id) {
+  const a = ACTIONS[id];
+  if (!a.cost) return [];
+  const list = [];
+  for (const [item, amt] of Object.entries(a.cost)) {
+    if (S[item] < amt) list.push(item);
+  }
+  return list;
+}
+
+/* 某优先级1行动是否被需要：有优先级2-5的行动缺它产出的材料 */
+function isNeededForSupply(id) {
+  const out = ACTIONS[id].out;
+  if (!out) return false;
+  for (const q of S.queue) {
+    if (q.paused) continue;
+    if ((S.auto[q.id] || 0) < 2) continue;
+    for (const miss of missingItems(q.id)) {
+      if (producerOf(miss) === id) return true;
+    }
+  }
+  return false;
+}
+
+function canRunNow(q) {
+  const a = ACTIONS[q.id];
+  if (!a || !a.req() || !isActionVisible(q.id)) return false;
+  if (isFoodForced() && q.id === foodActionId()) return true;   // 饥饿保护：忽略按需/优先级限制，强制运行
+  if ((S.auto[q.id] || 0) === 1 && !isNeededForSupply(q.id)) return false;
+  return true;
+}
+
+function effPrio(q) {
+  if (isFoodForced() && q.id === foodActionId()) return 5000;  // 饥饿保护：最高优先级（压过手动点击的 1000+）
+  if (q.stamp != null) return 1000 + q.stamp; // 手动添加：最新点击优先（独占执行）
+  return S.auto[q.id] || 0;                    // 自动：按优先级 1-5
+}
+
+/* 选出当前应执行的队列项：优先级高者优先，同级按入队先后 */
+function pickCurrent() {
+  let best = null, bi = -1;
+  for (let i = 0; i < S.queue.length; i++) {
+    const q = S.queue[i];
+    if (q.paused || !canRunNow(q)) continue;
+    if (best === null) { best = q; bi = i; continue; }
+    const p = effPrio(q), bp = effPrio(best);
+    if (p > bp || (p === bp && i < bi)) { best = q; bi = i; }
+  }
+  return best;
+}
+
+/* 自动补齐队列：优先级2-5直接入队；优先级1只在被需要时入队；饥饿保护时强制补入食物卡
+   这些项都带 bg: true —— 只在后台排队，不显示在「行动队列」列表 */
+function ensureAuto() {
+  if (S.dead || S.overlay) return;
+  if (isFoodForced()) {
+    const fid = foodActionId();
+    let fq = S.queue.find(q => q.id === fid);
+    if (!fq && S.queue.length < 20) { fq = { id: fid, ratio: 0, paused: false, bg: true }; S.queue.push(fq); }
+    if (fq) fq.paused = false;   /* 强制执行：即使在暂停中也恢复 */
+  }
+  for (const id of Object.keys(ACTIONS)) {
+    if (!isActionVisible(id)) continue;
+    const p = S.auto[id] || 0;
+    if (p >= 2) {
+      if (!S.queue.some(q => q.id === id) && S.queue.length < 20) {
+        S.queue.push({ id, ratio: 0, paused: false, bg: true });
+      }
+    } else if (p === 1) {
+      if (isNeededForSupply(id) && !S.queue.some(q => q.id === id) && S.queue.length < 20) {
+        S.queue.push({ id, ratio: 0, paused: false, bg: true });
+      }
+    }
+  }
+}
+
+/* ---------- 行动交互 ---------- */
+
+/* 技能卡解锁：觅食常显；其余技能在第一次点击对应行动时永久解锁（跨世代不重置） */
+function isSkillVisible(k) {
+  return k === "foraging" || !!S.skillUnlocked[k];
+}
+function unlockSkill(skill) {
+  if (!skill || isSkillVisible(skill)) return;
+  S.skillUnlocked[skill] = true;
+  log(`🔓 解锁技能：${SKILL_NAMES[skill]}（永久）`);
+}
+
+let actionStamp = 0;
+
+/* 添加：左键=单独无限执行（最新点击优先）；右键=执行一次。每个动作唯一 */
+function addAction(id, loop) {
+  if (S.dead || S.overlay) return;
+  if (isFoodForced() && id !== foodActionId()) { log("没有食物了：先获得食物才能做别的"); updateUI(); return; }
+  const a = ACTIONS[id];
+  if (!a || !a.req() || !isActionVisible(id)) { log("条件不足：" + (a ? a.name : id)); updateUI(); return; }
+  if (S.queue.length >= 20) { log("队列已满"); updateUI(); return; }
+
+  unlockSkill(a.skill);
+
+  const q = S.queue.find(x => x.id === id);
+  if (q) {
+    if (q.bg) {
+      /* 原本是后台自动排队的项 → 转为前台手动项（显示在行动队列） */
+      q.bg = false; q.loop = !!loop; q.stamp = ++actionStamp; q.paused = false;
+      log(loop ? "改为手动无限执行：" + a.name : "改为手动执行一次：" + a.name);
+    } else if (loop && !q.loop) { q.loop = true; q.stamp = ++actionStamp; log("改为单独无限执行：" + a.name); }
+    else if (loop) { log("已在队列（无限执行）：" + a.name); }
+    else { log("已在队列，无需重复执行：" + a.name); }
+    updateUI();
+    return;
+  }
+
+  S.queue.push({ id, ratio: 0, paused: false, loop: !!loop, stamp: ++actionStamp });
+
+  S.running = true;
+  updateUI();
+}
+/* 自动解锁所需累计次数：默认 100；个别行动单独指定 */
+/* 自动解锁所需累计次数：资源类（可重复产出）200 次；每代只能做一次的 5 次 */
+const AUTO_NEED = {
+  pickFruit: 200, cutWood: 200, catchShrimp: 200, mineStone: 200,               /* 资源类：200 次 */
+  wander: 5, findAxe: 5, makeFence: 5, goRiver: 5, returnCamp: 5, makeTrap: 5,  /* 每代一次：5 次 */
+    nourish: 5, waitNight: 5, patrol: 5, driveBeast: 5, rest: 5, absorbExp: 5, backToCamp: 5,
+   makeSpear: 5, makeCoat: 5, strongFence: 5,          /* 每代一次：5 次 */
+  huntRabbit: 200,                    /* 可重复狩猎：200 次 */
+  findTrace: 5, chaseBeast: 5, giveUpChase: 5,   /* 每代一次：5 次 */
+  pickBerry: 200                                 /* 可重复采集：200 次 */
+};
+function autoNeed(id) { return AUTO_NEED[id] || 200; }   /* 没列到的新行动默认按资源类 200 次 */
+/* 自动按钮：左键升序 0→1→2→3→4→5→0，右键降序 5→4→3→2→1→0→5（与设置里一致） */
+function cycleAuto(id, dir) {
+  if (S.dead) return;
+  if (isFoodForced() && id !== foodActionId()) { updateUI(); return; }
+  if ((S.doneCounts[id] || 0) < autoNeed(id)) {
+    log(`自动未解锁：${ACTIONS[id].name} 需累计 ${autoNeed(id)} 次（当前 ${S.doneCounts[id] || 0}/${autoNeed(id)}）`);
+    updateUI();
+    return;
+  }
+  const asc = [0, 1, 2, 3, 4, 5];      /* 左键：+1 */
+  const desc = [0, 5, 4, 3, 2, 1];     /* 右键：-1 */
+  const order = dir < 0 ? desc : asc;
+  const cur = S.auto[id] || 0;
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  S.auto[id] = next;
+  const a = ACTIONS[id];
+
+  if (next === 0) {
+    const idx = S.queue.findIndex(q => q.id === id);
+    if (idx >= 0) { S.queue.splice(idx, 1); }
+    log("关闭自动，移出队列：" + a.name);
+  } else if (next >= 2) {
+    if (!S.queue.some(q => q.id === id) && S.queue.length < 20 && isActionVisible(id)) {
+      S.queue.push({ id, ratio: 0, paused: false, bg: true });
+    }
+    log("开启自动（优先级 " + next + "）：" + a.name);
+  } else {
+    log("自动·按需启动（优先级 1）：" + a.name + "（仅在高优先级行动缺材料时启动）");
+  }
+  ensureAuto();
+  updateUI();
+}
+/* 设置 → 自动：左键升序 0→1→2→3→4→5→0，右键降序 5→4→3→2→1→0→5 */
+function cycleSettingsAuto(id, dir) {
+  if (S.dead) return;
+  if ((S.doneCounts[id] || 0) < autoNeed(id)) {
+    log(`自动未解锁：${ACTIONS[id].name} 需累计 ${autoNeed(id)} 次（当前 ${S.doneCounts[id] || 0}/${autoNeed(id)}）`);
+    updateUI();
+    return;
+  }
+  const asc = [0, 1, 2, 3, 4, 5];      /* 左键：+1 */
+  const desc = [0, 5, 4, 3, 2, 1];     /* 右键：-1 */
+  const order = dir > 0 ? asc : desc;
+  const cur = S.auto[id] || 0;
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  S.auto[id] = next;
+
+  if (next === 0) {
+    const idx = S.queue.findIndex(q => q.id === id);
+    if (idx >= 0) S.queue.splice(idx, 1);
+    log("关闭自动，移出队列：" + ACTIONS[id].name);
+  } else if (next >= 2) {
+    if (!S.queue.some(q => q.id === id) && S.queue.length < 20 && isActionVisible(id)) {
+      S.queue.push({ id, ratio: 0, paused: false, bg: true });
+    }
+    log("开启自动（优先级 " + next + "）：" + ACTIONS[id].name);
+  } else {
+    log("自动·按需启动（优先级 1）：" + ACTIONS[id].name + "（仅在高优先级行动缺材料时启动）");
+  }
+  ensureAuto();
+  updateUI();
+}
+
+let lastSettingsKey = null;
+function renderSettings() {
+  const el = $("settingsAuto");
+  const ids = Object.keys(ACTIONS);
+  const key = ids.join(",");
+  if (key !== lastSettingsKey) {
+    lastSettingsKey = key;
+    el.innerHTML = ids.map(id => `
+      <div class="setting-row" data-set="${id}">
+        <span class="setting-name">${ACTIONS[id].name}</span>
+        <span class="muted setting-state"></span>
+        <button data-gauto="${id}">自动</button>
+      </div>`).join("");
+  }
+  for (const id of ids) {
+    const row = el.querySelector(`.setting-row[data-set="${id}"]`);
+    if (!row) continue;
+    const count = S.doneCounts[id] || 0;
+    const need = autoNeed(id);
+    const unlocked = count >= need;
+    const p = S.auto[id] || 0;
+    const btn = row.querySelector("button[data-gauto]");
+    btn.disabled = S.dead || S.overlay || !unlocked;
+    btn.textContent = unlocked ? (p === 0 ? "自动：关" : `自动·${p}`) : "未解锁";
+    btn.title = unlocked ? "左键：0→1→2→3→4→5→0；右键：5→4→3→2→1→0→5" : `未解锁：累计 ${count}/${need} 次`;
+    row.querySelector(".setting-state").textContent = unlocked ? `累计 ${count} 次` : `未解锁 ${count}/${need}`;
+  }
+  const si = $("saveInfo");
+  if (si) si.textContent = saveInfoText;
+}
+/* 主设置对话框：打开 / 关闭 */
+function openSettings() { $("settingsOverlay").classList.remove("hidden"); renderSettings(); }
+function closeSettings() { $("settingsOverlay").classList.add("hidden"); }
+/* ---------- 存档（localStorage） ---------- */
+const SAVE_KEY = "yeti_save_v1";
+let saveInfoText = "";
+
+function saveGame(silent) {
+  try {
+    const json = JSON.stringify(S);
+    localStorage.setItem(SAVE_KEY, json);
+    saveInfoText = "上次保存：" + new Date().toLocaleTimeString() + "（" + Math.max(1, Math.round(json.length / 1024)) + " KB）";
+    if (!silent) { log("已保存存档"); updateUI(); }
+    return true;
+  } catch (err) {
+    if (!silent) { log("保存失败：" + err.message); updateUI(); }
+    return false;
+  }
+}
+
+function loadGame(silent) {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) { if (!silent) { log("没有存档可读取"); updateUI(); } return false; }
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return false;
+    for (const k of Object.keys(S)) if (data[k] !== undefined) S[k] = data[k];
+    for (const k of Object.keys(SKILL_NAMES)) S.skills[k] = Object.assign({ genLv: 0, genXp: 0, instLv: 0, instXp: 0 }, S.skills[k]);
+    S.dead = false; S.overlay = false;
+    hideOverlay();
+    actionStamp = S.queue.reduce((m, q) => Math.max(m, q.stamp || 0), 0);
+    saveInfoText = "上次读取：" + new Date().toLocaleTimeString();
+    if (!silent) { log("已读取存档"); updateUI(); }
+    return true;
+  } catch (err) {
+    if (!silent) { log("读取失败：" + err.message); updateUI(); }
+    return false;
+  }
+}
+
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+  saveInfoText = "存档已删除";
+  log("存档已删除");
+  updateUI();
+}
+/* 暂停/继续某个队列项（不可删除） */
+function togglePause(id) {
+  if (isFoodForced() && id === foodActionId()) {  return; }
+  const q = S.queue.find(x => x.id === id);
+  if (!q) return;
+  q.paused = !q.paused;
+  log((q.paused ? "⏸ 暂停：" : "▶ 继续：") + ACTIONS[id].name);
+  updateUI();
+}
+
+/* 当前行动完成后：累计次数+1；自动/无限则回到队尾继续，单次则移出 */
+function finishCurrent(item) {
+  const a = ACTIONS[item.id];
+  a.apply();
+  /* 分批投入的行动（木矛/兔皮短褂/强化栅栏）：只有凑满做好那一次才计 1 次；没凑满的批不计入累计/解锁 */
+  const counted = a.countDone ? a.countDone() : true;
+  if (counted) S.doneCounts[item.id] = (S.doneCounts[item.id] || 0) + 1;
+  const total = S.doneCounts[item.id] || 0;
+  if (counted && total === autoNeed(item.id)) log("🔓 解锁自动：" + a.name + "（累计 " + autoNeed(item.id) + " 次）");
+  item.ratio = 0;
+
+  const keep = (item.loop || (S.auto[item.id] || 0) > 0) && a.req() && isActionVisible(item.id);
+  const idx = S.queue.indexOf(item);
+  if (idx >= 0) S.queue.splice(idx, 1);
+  if (keep) S.queue.push(item);
+}
+
+function tick() {
+  const dt = 0.1;
+  if (S.dead || S.overlay) { updateUI(); return; }
+
+  ensureAuto();
+
+  const active = S.queue.some(q => !q.paused && canRunNow(q));
+  if (!active) { S.running = false; updateUI(); return; }
+  S.running = true;
+
+  S.time += dt;
+  S.stress *= Math.pow(CFG.stressCompoundPerMin, dt / 60);
+
+  if (S.fruitCooldownTimer > 0) S.fruitCooldownTimer -= dt;
+  if (S.shrimpCooldownTimer > 0) S.shrimpCooldownTimer -= dt;
+    if (S.meatCooldownTimer > 0) S.meatCooldownTimer -= dt;
+  if (S.berryCooldownTimer > 0) S.berryCooldownTimer -= dt;
+  S.health -= currentDrainPerSec() * dt;
+
+  /* 夜寒（负BUFF）：后台计时，每满 nightDmgEvery 秒扣 nightDmgAmount 生命；不占队列、不打断当前行动 */
+  if (isNightHurting()) {
+    S.nightTickTimer += dt;
+    while (S.nightTickTimer >= CFG.nightDmgEvery) {
+      S.nightTickTimer -= CFG.nightDmgEvery;
+      S.health -= CFG.nightDmgAmount;
+      S.nightHurtTotal += CFG.nightDmgAmount;
+    }
+  }
+
+  autoEat();
+  clamp();
+
+  if (S.health <= 0) { die(); return; }
+
+  let remaining = dt;
+  let guard = 0;
+  while (remaining > 1e-9 && !S.dead && guard < 2000) {
+    guard++;
+    const item = pickCurrent();
+    if (!item) break;
+    const a = ACTIONS[item.id];
+
+    const dur = getDuration(item.id);
+    const need = (1 - item.ratio) * dur;
+    const step = Math.min(remaining, need);
+    const ratioAdd = step / dur;
+
+    if (a.skill) {
+      const gain = skillXpGain(a.skill);   /* 经验获取 = 速率 + 随机经验增长加成（只加经验，不加速耗时） */
+      addXp(a.skill, gain * step, gain * step);
+    }
+
+    item.ratio += ratioAdd;
+    remaining -= step;
+
+    if (a.selfDrainPerSec) S.health -= a.selfDrainPerSec * step;   /* 行动执行中持续掉血（驱赶野兽：每秒 -1） */
+     if (a.selfHealPerSec) S.health += (typeof a.selfHealPerSec === "function" ? a.selfHealPerSec() : a.selfHealPerSec) * step;     /* 行动执行中持续回血（修整：每秒 1 + 世代×0.05 + 本能×0.01） */
+    if (item.ratio >= 1 - 1e-9) {
+      finishCurrent(item);
+    }
+  }
+
+  clamp();
+  if (S.health <= 0) { die(); return; }
+
+  updateUI();
+}
+
+/* 本世代本能成长对比（简约） */
+function instGrowthText() {
+  const parts = [];
+  let total = 0;
+  for (const k of Object.keys(S.skills)) {
+    const s = S.skills[k];
+    const st = S.instStart[k] || { lv: 0 };
+    const d = s.instLv - st.lv;
+    if (d > 0) {
+      total += d;
+      parts.push(`${SKILL_NAMES[k]} +${d}（Lv.${st.lv}→${s.instLv}）`);
+    }
+  }
+  return parts.length
+    ? "本能成长：" + parts.join(" · ") + "，共 +" + total + " 级"
+    : "本能成长：本世代无升级";
+}
+
+function die() {
+  S.dead = true; S.running = false;
+  showOverlay("你倒下了",
+    "风铃坡没守住。但下一代醒来时，会记得这一生学到的本领。\n📊 " + instGrowthText(),
+    "进入下一代");
+}
+
+function nextGen() {
+  S.gen++;
+  S.health = S.maxHealth;       /* 生命上限（含食补的永久加成）不重置 */
+  S.stress = CFG.stressInitial;
+  S.fruitCooldownTimer = 0;
+  S.shrimpCooldownTimer = 0;
+  S.fruits = 0;
+  S.shrimp = 0;
+  S.wood = 0;
+  S.stone = 0;
+  S.canFindAxe = false; S.haveAxe = false;       /* 探索链重置：四处转转重新可点 */
+  S.woodTaken = false; S.fenceBuilt = false;     /* 修复栅栏重新出现 */
+  S.riverArrived = false; S.atRiver = false;     /* 溪边链重置 */
+  S.returnedCamp = false; S.trapBuilt = false;
+  S.nourished = false; S.nightFallen = false;    /* 食补 / 等待入夜：每代可再做一次（maxHealth 加成永久保留） */
+  S.patrolled = false; S.beastDriven = false; S.nightEnded = false;   /* 夜间链重置 */
+   S.rested = false; S.expAbsorbed = false;       /* 修整 / 吸取经验：每代可再做一次（expBonus 永久保留） */
+  S.meat = 0; S.hide = 0; S.meatCooldownTimer = 0;
+  S.spearWood = 0; S.spearMade = false; S.hideTaken = false; S.coatHide = 0; S.coatMade = false;   /* 木矛 / 野兔 / 兔皮短褂：每代重置 */
+    S.strongFenceWood = 0; S.strongFence = false;   /* 强化栅栏：每代重置 */
+    S.footprintDone = false; S.decision = "";   /* 寻找足迹 / 决定追击·放弃追击：每代重置 */
+  S.berry = 0; S.berryCooldownTimer = 0;
+    S.nightTickTimer = 0; S.nightHurtTotal = 0;
+    S.prevFenceTime = S.fenceTime; S.fenceTime = null; S.genStartTime = S.time;   /* 上一代栅栏用时留作对比；本代从此刻起算 */
+  S.fence = Math.floor(S.fence / 2);             /* 原机制：栅栏减半（每代最多 1 → 换代归 0） */
+  S.queue = []; S.running = false;
+  S.dead = false;
+  /* 注意：S.doneCounts（累计次数）、S.auto（自动优先级）、S.skillUnlocked（技能卡解锁）、S.maxHealth、S.expBonus（各技能经验增长加成）跨世代保留 */
+  for (const k of Object.keys(S.skills)) { S.skills[k].genLv = 0; S.skills[k].genXp = 0; }
+  /* 记录新世代开始时的本能快照，用于下次死亡对比 */
+  for (const k of Object.keys(S.skills)) {
+    S.instStart[k] = { lv: S.skills[k].instLv, xp: S.skills[k].instXp };
+  }
+  log(`第 ${S.gen} 代醒来。世代等级重置，本能等级与累计次数保留。`);
+  hideOverlay();
+  updateUI();
+}
+
+function showOverlay(title, text, btn) {
+  S.overlay = true;
+  $("overlayTitle").textContent = title;
+  $("overlayText").innerHTML = text.replace(/\n/g, "<br>");
+  $("btnNext").textContent = btn;
+  $("overlay").classList.remove("hidden");
+}
+function hideOverlay() {
+  S.overlay = false;
+  $("overlay").classList.add("hidden");
+}
+
+/* 食补完成的小特效：血条闪一下 + 飘字（CFG.nourishFx = false 可关闭） */
+function playNourishFx() {
+  if (!CFG.nourishFx) return;
+  const bar = document.querySelector(".bar.hp");
+  if (bar) { bar.classList.remove("flash"); void bar.offsetWidth; bar.classList.add("flash"); }
+  const el = document.createElement("div");
+  el.className = "fx-float";
+  el.textContent = `生命上限 +${CFG.nourishMaxHpGain}`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+function renderStats() {
+  const drain = currentDrainPerSec();
+  const totalActs = Object.keys(ACTIONS).length;
+  const seenActs = Object.keys(S.seen).length;
+  const pct = totalActs ? Math.round(seenActs / totalActs * 100) : 0;
+  $("stats").innerHTML = `
+    <div class="stat"><div class="label">世代</div><div class="value">${S.gen}</div></div>
+    <div class="stat"><div class="label">生命</div><div class="value">${S.health.toFixed(1)} / ${S.maxHealth}</div></div>
+    <div class="stat"><div class="label">当前扣血/秒</div><div class="value">-${drain.toFixed(2)}</div></div>
+    <div class="stat"><div class="label">状态</div><div class="value">${S.running ? "执行中" : "空闲"}</div></div>
+    <div class="stat"><div class="label">完成度</div><div class="value">${seenActs}/${totalActs}（${pct}%）</div></div>
+  `;
+  $("hpBar").style.width = (S.health / S.maxHealth * 100) + "%";
+}
+
+function renderInv() {
+  const items = [];
+  const show = (key, icon, name) => {
+    if (S[key] > 0) items.push(`<div class="item-chip">${icon} ${name} <b>${S[key]}/${CFG.itemMax}</b></div>`);
+  };
+  if (S.fruits > 0) {
+    const cd = S.fruitCooldownTimer > 0 ? `（冷却 ${S.fruitCooldownTimer.toFixed(1)}s）` : "";
+    items.push(`<div class="item-chip">风铃果 <b>${S.fruits}/${CFG.itemMax}</b>${cd}</div>`);
+  }
+  if (S.shrimp > 0) {
+    const cd = S.shrimpCooldownTimer > 0 ? `（冷却 ${S.shrimpCooldownTimer.toFixed(1)}s）` : "";
+    items.push(`<div class="item-chip">溪虾 <b>${S.shrimp}/${CFG.itemMax}</b>${cd}</div>`);
+  }
+  if (S.meat > 0) {
+    const cd = S.meatCooldownTimer > 0 ? `（冷却 ${S.meatCooldownTimer.toFixed(1)}s）` : "";
+    items.push(`<div class="item-chip">兔肉 <b>${S.meat}/${CFG.itemMax}</b>${cd}</div>`);
+  }
+    if (S.berry > 0) {
+    const cd = S.berryCooldownTimer > 0 ? `（冷却 ${S.berryCooldownTimer.toFixed(1)}s）` : "";
+    items.push(`<div class="item-chip">山莓 <b>${S.berry}/${CFG.itemMax}</b>${cd}</div>`);
+  }
+  show("wood", "", "木头");
+  show("stone", "", "石头");
+  show("hide", "", "兔皮");
+
+  /* 后期加回物品：show("vine", "", "藤蔓"); 等（栅栏不显示，只走底层 fence 字段） */
+
+  $("inv").innerHTML = items.length ? items.join("") : `<span class="muted">空</span>`;
+}
+
+let lastActionIds = null;
+
+function renderActions() {
+  const ids = Object.keys(ACTIONS).filter(isActionVisible);
+  for (const id of ids) S.seen[id] = true;   // 看见了就计入完成度
+  const hurting = isNightHurting();
+  const key = ids.join(",") + (hurting ? "|debuff" : "");
+
+  // 只有可见行动列表变化时才重建 DOM；平时只原地更新，按钮保持稳定，点击不会被刷新打断
+  if (key !== lastActionIds) {
+    lastActionIds = key;
+    const debuffCard = hurting ? `
+        <div class="action debuff" data-debuff="nightHurt">
+          <div>
+            <div class="name">夜寒 · 负BUFF <span class="muted action-dur"></span></div>
+            <div class="desc">入夜后每 ${CFG.nightDmgEvery} 秒扣 ${CFG.nightDmgAmount} 生命，直到「驱赶野兽」完成（自动生效，不可关闭）。</div>
+            <div class="desc action-count"></div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center"><span class="state-pill debuff">负BUFF</span></div>
+        </div>` : "";
+    $("actions").innerHTML = debuffCard + ids.map(id => {
+      const a = ACTIONS[id];
+      return `
+        <div class="action" data-action="${id}">
+          <div>
+            <div class="name">${a.name} <span class="muted action-dur"></span></div>
+            <div class="desc">${a.desc}</div>
+            <div class="desc action-count"></div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button data-add="${id}">添加</button>
+            <button data-auto="${id}">自动</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  /* 负BUFF 卡的实时刷新：下次伤害倒计时 + 本夜累计损失 */
+  if (hurting) {
+    const el = $("actions").querySelector('.action[data-debuff="nightHurt"]');
+    if (el) {
+      const left = Math.max(0, CFG.nightDmgEvery - S.nightTickTimer);
+      el.querySelector(".action-dur").textContent =
+        `· 下次 -${CFG.nightDmgAmount} 生命 还有 ${left.toFixed(1)}s`;
+      el.querySelector(".action-count").textContent = `本夜累计已损失 ${S.nightHurtTotal} 生命`;
+    }
+  }
+
+  const forced = isFoodForced();
+  const fid = foodActionId();
+
+  for (const id of ids) {
+    const row = $("actions").querySelector(`.action[data-action="${id}"]`);
+    if (!row) continue;
+    const a = ACTIONS[id];
+    const ok = a.req();
+    const blocked = forced && id !== fid;   /* 饥饿保护：没食物时其它操作不可点 */
+    row.classList.toggle("locked", !ok || blocked);
+
+    const inQueue = S.queue.some(q => q.id === id && !q.bg);   /* 只把手动添加（前台）算作"已添加" */
+    const btn = row.querySelector("button[data-add]");
+    btn.disabled = !ok || inQueue || blocked;
+    btn.textContent = inQueue ? "已添加" : "添加";
+    btn.title = blocked ? "没有食物：先获得食物"
+      : (inQueue ? "已在行动队列" : "左键：添加并无限执行；右键：执行一次");
+
+    const count = S.doneCounts[id] || 0;
+    const need = autoNeed(id);
+    const unlocked = count >= need;
+    const autoP = S.auto[id] || 0;
+    const autoBtn = row.querySelector("button[data-auto]");
+    autoBtn.disabled = S.dead || !unlocked || blocked;
+    autoBtn.textContent = unlocked ? (autoP === 0 ? "自动" : `自动·${autoP}`) : `自动 ${count}/${need}`;
+    autoBtn.classList.toggle("primary", unlocked && autoP >= 2);
+    autoBtn.classList.toggle("warn", unlocked && autoP === 1);
+    autoBtn.title = blocked ? "没有食物：先获得食物"
+           : (unlocked ? "左键 0→1→2→3→4→5→0；右键 5→4→3→2→1→0→5" : `累计 ${count}/${need} 次后解锁自动`);
+
+    const dur = getDuration(id);
+    row.querySelector(".action-dur").textContent =
+      "· " + dur.toFixed(2) + "s" + (a.durationFn ? `（整件 ${a.duration}s）` : (dur !== a.duration ? `（基础 ${a.duration}s）` : ""));
+
+    row.querySelector(".action-count").textContent =
+        `累计 ${count} 次（跨世代）${unlocked ? "" : " · 满 " + need + " 次解锁自动"}${blocked ? " · 🔒 没有食物，先获得食物" : ""}${a.extra ? " · " + a.extra() : ""}`;
+  }
+}
+
+let lastNowId = null;
+
+/* 当前执行显示行：显示当前操作 + 世代/本能成长进度条；执行完不消失，等下一个行动覆盖 */
+function renderNow() {
+  const actionEl = $("nowAction");
+  const genBar = $("nowGenBar");
+  const instBar = $("nowInstBar");
+  const genLv = $("nowGenLv");
+  const instLv = $("nowInstLv");
+
+  const cur = pickCurrent();
+  if (cur) lastNowId = cur.id;      // 有新行动在执行 → 记录，准备覆盖
+
+  const showId = cur ? cur.id : lastNowId;   // 没在跑就保留上一次
+  if (!showId || !ACTIONS[showId]) {
+    actionEl.textContent = "无";
+    genLv.textContent = "-";
+    instLv.textContent = "-";
+    genBar.style.width = "0%";
+    instBar.style.width = "0%";
+    return;
+  }
+
+  const a = ACTIONS[showId];
+  actionEl.textContent = a.name;
+  if (a.skill) {
+    const s = S.skills[a.skill];
+    genLv.textContent = s.genLv;
+    instLv.textContent = s.instLv;
+    genBar.style.width = Math.min(100, s.genXp / genNeed(s.genLv) * 100).toFixed(1) + "%";
+    instBar.style.width = Math.min(100, s.instXp / instNeed(s.instLv) * 100).toFixed(1) + "%";
+  } else {
+    genLv.textContent = "-";
+    instLv.textContent = "-";
+    genBar.style.width = "0%";
+    instBar.style.width = "0%";
+  }
+}
+
+function renderQueue() {
+  const el = $("queue");
+  const manual = S.queue.filter(q => !q.bg);   /* 自动(0-5)只在后台排队，不显示在这张列表里 */
+  const cur = pickCurrent();
+  const forced = isFoodForced();
+  const fid = foodActionId();
+
+  if (manual.length === 0) {
+    el.innerHTML = `<div class="muted">队列为空。左键「添加」无限执行，右键执行一次；「自动」在后台按优先级排队，不显示在这里。</div>`;
+  } else {
+    el.innerHTML = manual.map(q => {
+      const a = ACTIONS[q.id];
+      const dur = getDuration(q.id);
+      const pct = Math.min(100, q.ratio * 100);
+      const isCur = cur && cur.id === q.id;
+      const forcedThis = forced && q.id === fid;
+      const state = q.paused ? "⏸ 已暂停" : (isCur ? "▶ 执行中" : "排队中");
+      const pill = forcedThis ? "强制" : (q.loop ? "循环" : "单次");
+      return `
+      <div class="queue-item ${isCur ? "current" : ""}">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+          <span>${a.name} <span class="state-pill">${pill}</span> <span class="muted">${state}</span></span>
+          <button data-pause="${q.id}">${q.paused ? "继续" : "暂停"}</button>
+        </div>
+        <span class="muted">(${dur.toFixed(2)}s · ${pct.toFixed(1)}%)</span>
+        <div class="mini-bar"><div style="width:${pct.toFixed(1)}%"></div></div>
+      </div>
+    `;
+    }).join("");
+  }
+
+  const bgCount = S.queue.length - manual.length;
+  if (cur) {
+    const curA = ACTIONS[cur.id];
+    const dur = getDuration(cur.id);
+    $("progressBar").style.width = Math.min(100, cur.ratio * 100) + "%";
+    $("currentText").textContent = `当前：${curA.name}${cur.bg ? "（后台自动）" : ""} ${(cur.ratio * 100).toFixed(2)}% · 当前耗时 ${dur.toFixed(2)}s · 前台 ${manual.length} 项 / 后台 ${bgCount} 项`;
+  } else {
+    $("progressBar").style.width = "0%";
+    $("currentText").textContent = `无可用行动（前台 ${manual.length} 项 / 后台 ${bgCount} 项）`;
+  }
+}
+
+function renderSkills() {
+  const currentItem = pickCurrent();
+  const currentAction = currentItem ? ACTIONS[currentItem.id] : null;
+  $("skills").innerHTML = Object.keys(S.skills).filter(isSkillVisible).map(k => {
+    const s = S.skills[k];
+    const gn = genNeed(s.genLv);
+    const inn = instNeed(s.instLv);
+    const rate = skillRate(k);
+    const active = currentAction && currentAction.skill === k && S.running && !S.dead;
+    const expLv = Math.round((S.expBonus[k] || 0) / CFG.expGainBonus);   /* 吸取经验加到该技能的等级（每级 = 经验增长 +0.01） */
+    return `
+      <div class="skill-card ${active ? "active" : ""}">
+        <div class="skill-head">
+          <strong>${SKILL_NAMES[k]}${expLv > 0 ? ` <span class="exp-bonus" title="吸取经验加成：经验增长 +${S.expBonus[k].toFixed(2)}/s">+${expLv}</span>` : ""}</strong>
+          <span class="skill-mul">速率 ${rate.toFixed(2)}/s</span>
+        </div>
+        <div class="skill-row"><span>世代 Lv.${s.genLv}</span><span class="muted">${s.genXp.toFixed(1)} / ${gn.toFixed(1)}</span></div>
+        <div class="bar small"><div style="width:${Math.min(100, s.genXp / gn * 100)}%"></div></div>
+        <div class="skill-row inst"><span>本能 Lv.${s.instLv}</span><span class="muted">${s.instXp.toFixed(1)} / ${inn.toFixed(1)}</span></div>
+        <div class="bar small"><div style="width:${Math.min(100, s.instXp / inn * 100)}%"></div></div>
+      </div>
+    `;
+  }).join("");
+}
+
+let lastUi = -Infinity;
+
+function updateUI() {
+  const now = performance.now();
+  if (now - lastUi < 50) return; // 幕后刷新：最多 20 次/秒，避免高频重建 DOM 打断操作
+  lastUi = now;
+
+  renderStats(); renderInv(); renderNow(); renderActions();
+ renderQueue(); renderSkills(); renderSettings();
+  $("log").innerHTML = S.logs.join("<br>");
+
+  const pill = $("statePill");
+  if (S.running) { pill.textContent = "执行中"; pill.className = "state-pill run"; }
+  else { pill.textContent = "空闲"; pill.className = "state-pill"; }
+}
+
+$("actions").addEventListener("click", e => {
+  if (e.target.dataset.add) addAction(e.target.dataset.add, true);
+   else if (e.target.dataset.auto) cycleAuto(e.target.dataset.auto, +1);
+});
+$("queue").addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  const btn = e.target && e.target.closest ? e.target.closest("button[data-pause]") : null;
+  if (btn) togglePause(btn.dataset.pause);
+});
+$("btnNext").addEventListener("click", nextGen);
+$("settingsAuto").addEventListener("click", e => {
+  const btn = e.target && e.target.closest ? e.target.closest("button[data-gauto]") : null;
+  if (btn && !btn.disabled) cycleSettingsAuto(btn.dataset.gauto, +1);
+});
+$("btnSettings").addEventListener("click", openSettings);
+$("btnTestDie").addEventListener("click", () => { if (!S.dead) die(); });   /* 测试后门：直接死亡 */
+$("btnSettingsClose").addEventListener("click", closeSettings);
+$("settingsOverlay").addEventListener("click", e => { if (e.target === $("settingsOverlay")) closeSettings(); });
+$("btnSave").addEventListener("click", () => saveGame(false));
+$("btnLoad").addEventListener("click", () => loadGame(false));
+$("btnClearSave").addEventListener("click", () => clearSave());
+$("settingsTabs").addEventListener("click", e => {
+  const t = e.target && e.target.closest ? e.target.closest("button[data-tab]") : null;
+  if (!t) return;
+  document.querySelectorAll("#settingsTabs .tab").forEach(b => b.classList.toggle("active", b === t));
+  document.querySelectorAll(".settings-pane").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== t.dataset.tab));
+});
+/* 右键等同左键：屏蔽右键菜单，右键点击任意按钮触发该按钮 */
+document.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!btn) return;
+  if (btn.dataset.gauto) { if (!btn.disabled) cycleSettingsAuto(btn.dataset.gauto, -1); return; }   /* 设置里：右键 = 降序 */
+  if (btn.dataset.auto) { if (!btn.disabled) cycleAuto(btn.dataset.auto, -1); return; }   /* 行动卡自动：右键 = 降序 */
+  if (btn.dataset.add) addAction(btn.dataset.add, false);
+  else if (btn.dataset.pause) togglePause(btn.dataset.pause);
+  else btn.click();
+});
+
+if (!loadGame(true)) saveInfoText = "尚无存档（每 5 秒会自动保存一次）";   /* 有存档自动读取 */
+updateUI();
+setInterval(tick, 100);
+setInterval(() => saveGame(true), 5000);                        /* 每 5 秒自动保存 */
+window.addEventListener("beforeunload", () => saveGame(true));  /* 关页面时保存 */
+</script>
+</body>
+</html>
